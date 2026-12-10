@@ -12,7 +12,7 @@ To use the joystick in the sample game, hold with your thumb in a comfortable pl
 
 ---
 
-**No external dependencies.**  
+**No external dependencies**  
 
 The source-code fits on a 3x5 card (excludes sample game).  
 
