@@ -18,7 +18,7 @@ let T=Object.defineProperties(element("textarea","text",{
   }),{V:{get:()=>T.value,set:v=>(T.value=v,T.update())},S:{get:()=>T.selectionStart,set:v=>T.selectionStart=v},E:{get:()=>T.selectionEnd,set:v=>T.selectionEnd=v}}
 );
 let keys=[
-  {r:0,c:5, d:"M0 10 l4 -4 M6 1 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6",   f:function find(){let{V,S,E,F,R,I}=T,i;if(S==E&&/\w/.test(V[E]))T.F=word(E),T.R="";else if(S!=E&&R)I();else~(i=V.slice(E).search(RegExp(`\\b${F}\\b`)))&&(T.S=E+i,T.E=T.S+F.length)}},
+  {r:0,c:5, d:"M0 10 l4 -4 M6 1 a3 3 0 1 0 0 6 a3 3 0 1 0 0 -6",   f:function find(){let{V,S,E,F,R,I}=T,i;if(S==E&&/\w/.test(V[E]))T.F=word(),T.R="";else if(S!=E&&R)I();else~(i=V.slice(E).search(RegExp(`\\b${F}\\b`)))&&(T.S=E+i,T.E=T.S+F.length)}},
   {r:0,c:6, d:"M1 4 v-3 h3 m3 0 h3 v3 m0 3 v3 h-3 m-3 0 h-3 v-3",  f:function fullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}},
   {r:0,c:7, d:"M1 10 l4 -10 l4 10 M3 5 h4 m0 0 l-2 5",             f:function zoom(){T.style.fontSize=P.style.fontSize=((zoom.big^=1)?"0.5rem":"")}},
   {r:0,c:9, d:"M0 0 l10 5 l-10 5 z",                               f:function run(){let w=frame().contentWindow;w.onerror=onerror;w.eval(T.V+T.V.matchAll(/\b(\w+)\(\)(?=\{)/g).find(v=>T.S<end("{",v.index+v[0].length))[1]+"()")}},
@@ -37,10 +37,10 @@ let keys=[
 ];
 for(let[r,s,u]of[[1,'?"'],[2,"(){}[],;.:"],[3,"&|+-=!<>*/"],[4,"1234567890","\\`'@#_%~^$"],[5,"qwertyuiop"],[6,"asdfghjkl"],[7,"zxcvbnm "]])[...s].forEach((x,c)=>keys.push({r,c,d:[x,u?u[c]:x.toUpperCase()]}));
 let time=[],keyboard=element("div","keyboard",{oncontextmenu:()=>false});
-for(let k of keys){let e=k.e=element("div","keys",0,keyboard);e.ref=k;e.innerHTML=k.f?`<svg viewBox="-1 -1 12 12"><path d="${k.d}" fill=none stroke="currentColor"/></svg>`:k.d[0];e.style.gridColumn=k.c+1;e.style.gridRow=k.r+1}
+for(let k of keys){let e=k.e=element("div","keys",0,keyboard);e.ref=k;e.innerHTML=k.f?`<svg viewBox="-1 -1 12 12"><path d="${k.d}" fill=none stroke="currentColor"/></svg>`:k.d[0];e.style.gridArea=`${k.r+1}/${k.c+1}`}
 keyboard.onpointerdown=e=>{e.preventDefault();let k=e.target?.ref;if(!k)return;time.used=false;time.push(setTimeout(()=>{time.used=true;k.f?time.push(setInterval(k.f,100)):T.I(k.d[1])},500))}
 keyboard.onpointerup=({target:{ref:k}={}})=>{while(time.length)clearTimeout(time.pop());if(!k||time.used)return;k.f?k.f():T.I(k.e.textContent)}
-function element(tag,c="",o,p=document.body){let e=p.appendChild(document.createElement(tag));if(c)e.className=c;if(o)Object.assign(e,o);return e}
+function element(tag,c="",o,p=document.body){return p.appendChild(Object.assign(document.createElement(tag),{className:c,...o}))}
 function frame(){let f=document.querySelector("iframe");f?(f.remove(),T.focus(),f=0):f=element("iframe");close.hidden=!f;return f}
 function file(){return document.documentElement.outerHTML.split("\n")[0]+"\n"+ide+"\n\nfunction GAMEPROGRAMS(){return "+JSON.stringify(T.V)+"\n\n}}<\/script>\n"}
 function history(){let h=[],i=-1;history=(d,x)=>d?h[i+d]&&(T.V=(x=h[i+=d]).v,T.S=T.E=x.s):h[i]?.v!=T.V&&h.splice(++i,1/0,{v:T.V,s:T.S})}
@@ -51,7 +51,7 @@ function word(){let{V,S,E}=T,w=/\w/;if(!(w.test(V[E])))return;while(S&&w.test(V[
 function line(){let{V,S,E}=T;if(!(V[E]=="\n"||(S!=E&&V[E-1]=="\n")))return;if(S==E)T.S=V.lastIndexOf("\n",E-1)+1;else T.E=V.indexOf("\n",E+1);T.E++;return 1}
 function para(){let{V,E}=T;if(!(V[E]=="\n"&&V[E-1]=="\n"))return;T.E=V.indexOf("\n\n",E)+1;return 1}
 function pair(){let{V,E}=T;if(!('({["'.includes(V[E])))return;let b=end(V[E],E);V.slice(E,b).includes("\n")?(T.S=V.lastIndexOf("\n",E)+1,T.E=V.indexOf("\n",b)+1):T.E=b+1;return 1}
-function end(p1,i){let {V}=T,p2={"(":")","{":"}","[":"]",'"':'"'}[p1];for(let c=1;++i<V.length&&(p1=='"'?V[i]!=p1:(c+=V[i]==p1?1:V[i]==p2?-1:0)););return i}
+function end(p,i){let{V}=T,q=`)}]"`.at(`({["`.indexOf(p));for(let c=1;++i<V.length&&(p==q?V[i]!=p:c+=(V[i]==p)-(V[i]==q)););return i}
 function init(s){T.I(s);T.S=T.E=T.V.indexOf("{")+1;T.focus();pretty();history();}
 typeof GAMEPROGRAMS=="function"?init(GAMEPROGRAMS()):fetch("data:;base64,"+location.hash.slice(1)).then(r=>new Response(r.body.pipeThrough(new DecompressionStream("deflate"))).text()).then(init).catch(()=>init("function yourgame(){\n\n}"))
 }}</script>
