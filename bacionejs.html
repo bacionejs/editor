@@ -12,7 +12,7 @@ let P=element("div","text pretty"),close=element("div","close",{textContent:"❌
 let T=Object.defineProperties(element("textarea","text",{
     R:"",P:"",inputMode:"none",spellcheck:0,oncut:()=>false,
     onpaste:e=>(e.preventDefault(),T.I(e.clipboardData.getData("text"))),
-    onbeforeinput:_=>{T.reject??=element("dialog","",{closedBy:"any",textContent:"Please use the on-screen keyboard"});T.reject.show()},
+    onkeydown:()=>{T.reject??=element("dialog","",{closedBy:"any",textContent:"Please use the on-screen keyboard"});T.reject.show()},
     onscroll:()=>{P.scrollTop=T.scrollTop;P.scrollLeft=T.scrollLeft},
     I(v,s=T.S,e=T.E){v!=null&&(T.R+=v);T.setRangeText(v??T.R,s,e,"end");T.update()},
     update(){pretty();history();T.style.caretColor=(()=>{try{eval(T.V)}catch{return"red"}})()||""}
